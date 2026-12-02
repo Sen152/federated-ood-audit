@@ -1,0 +1,92 @@
+{
+ "experiment": "round_curve_a0.5_100r",
+ "meta": {
+  "created": "2026-11-27 13:22:56",
+  "command": "round_curve.py --out results\\round_curve_a0.5_100r.json --device cuda --batch 256",
+  "ckpt_dir": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet",
+  "note": "clean CIFAR-10 acc at 10-round checkpoints of the 100r alpha=0.5 paper-recipe run",
+  "updated": "2026-11-27 13:23:20"
+ },
+ "rounds": {
+  "10": {
+   "round": 10,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_10.pt",
+   "ckpt_mtime": "2026-11-26 16:17:44",
+   "clean_test_acc_imagenet": 0.7874,
+   "clean_test_acc_cifar_norm": 0.7852,
+   "clean_train5k_acc_imagenet": 0.8126
+  },
+  "20": {
+   "round": 20,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 17:03:12",
+   "clean_test_acc_imagenet": 0.845,
+   "clean_test_acc_cifar_norm": 0.837,
+   "clean_train5k_acc_imagenet": 0.881
+  },
+  "30": {
+   "round": 30,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_30.pt",
+   "ckpt_mtime": "2026-11-26 17:48:31",
+   "clean_test_acc_imagenet": 0.8552,
+   "clean_test_acc_cifar_norm": 0.8483,
+   "clean_train5k_acc_imagenet": 0.895
+  },
+  "40": {
+   "round": 40,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_40.pt",
+   "ckpt_mtime": "2026-11-26 18:33:50",
+   "clean_test_acc_imagenet": 0.8573,
+   "clean_test_acc_cifar_norm": 0.852,
+   "clean_train5k_acc_imagenet": 0.9002
+  },
+  "50": {
+   "round": 50,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_50.pt",
+   "ckpt_mtime": "2026-11-26 19:19:06",
+   "clean_test_acc_imagenet": 0.8695,
+   "clean_test_acc_cifar_norm": 0.8633,
+   "clean_train5k_acc_imagenet": 0.911
+  },
+  "60": {
+   "round": 60,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_60.pt",
+   "ckpt_mtime": "2026-11-26 20:04:21",
+   "clean_test_acc_imagenet": 0.8615,
+   "clean_test_acc_cifar_norm": 0.8565,
+   "clean_train5k_acc_imagenet": 0.9064
+  },
+  "70": {
+   "round": 70,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_70.pt",
+   "ckpt_mtime": "2026-11-26 20:49:42",
+   "clean_test_acc_imagenet": 0.8708,
+   "clean_test_acc_cifar_norm": 0.8661,
+   "clean_train5k_acc_imagenet": 0.9076
+  },
+  "80": {
+   "round": 80,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_80.pt",
+   "ckpt_mtime": "2026-11-26 21:34:58",
+   "clean_test_acc_imagenet": 0.8778,
+   "clean_test_acc_cifar_norm": 0.8755,
+   "clean_train5k_acc_imagenet": 0.9214
+  },
+  "90": {
+   "round": 90,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_90.pt",
+   "ckpt_mtime": "2026-11-26 22:20:16",
+   "clean_test_acc_imagenet": 0.87,
+   "clean_test_acc_cifar_norm": 0.8662,
+   "clean_train5k_acc_imagenet": 0.9142
+  },
+  "100": {
+   "round": 100,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_100.pt",
+   "ckpt_mtime": "2026-11-26 23:05:36",
+   "clean_test_acc_imagenet": 0.8676,
+   "clean_test_acc_cifar_norm": 0.8637,
+   "clean_train5k_acc_imagenet": 0.9148
+  }
+ }
+}

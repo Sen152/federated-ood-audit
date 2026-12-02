@@ -1,0 +1,505 @@
+{
+ "experiment": "fixed_vs_redrawn",
+ "meta": {
+  "note": "alpha=0.5, 20r paper recipe; 3 seeds per group; seed0 shared",
+  "fixed_partition": {
+   "dataset_seed": 21,
+   "ckpts": [
+    "E1_a0.5_20r.json",
+    "E1_fixed_s1_a0.5_20r.json",
+    "E1_fixed_s2_a0.5_20r.json"
+   ]
+  },
+  "redrawn_partition": {
+   "dataset_seeds": [
+    21,
+    22,
+    23
+   ],
+   "ckpts": [
+    "E1_a0.5_20r.json",
+    "E1_seed1_a0.5_20r.json",
+    "E1_seed2_a0.5_20r.json"
+   ]
+  },
+  "scores": [
+   "sm_norm",
+   "trace_raw",
+   "raw_sum",
+   "zsum",
+   "zsum_kappa",
+   "ratio_T",
+   "ratio_T_kde",
+   "energy",
+   "msp"
+  ]
+ },
+ "id_acc": {
+  "fixed": {
+   "values": [
+    0.8464000225067139,
+    0.8410000205039978,
+    0.8450000286102295
+   ],
+   "mean_std_range": [
+    0.8441333572069804,
+    0.0028023820043387567,
+    0.0054000020027160645
+   ]
+  },
+  "redrawn": {
+   "values": [
+    0.8464000225067139,
+    0.84579998254776,
+    0.8442999720573425
+   ],
+   "mean_std_range": [
+    0.8454999923706055,
+    0.0010816878257002337,
+    0.002100050449371338
+   ]
+  }
+ },
+ "table": [
+  {
+   "ood": "svhn",
+   "score": "sm_norm",
+   "label": "norm(s)",
+   "fixed_values": [
+    0.878952696681008,
+    0.7495037607559926,
+    0.7047441533497234
+   ],
+   "fixed_mean": 0.777733536928908,
+   "fixed_std": 0.09047012954274845,
+   "fixed_range": 0.17420854333128455,
+   "redrawn_values": [
+    0.878952696681008,
+    0.7816450330362631,
+    0.5595018746158574
+   ],
+   "redrawn_mean": 0.7400332014443762,
+   "redrawn_std": 0.16374023734515833,
+   "redrawn_range": 0.3194508220651505,
+   "ratio_redrawn_fixed": 1.8098817606731588,
+   "partition_var": 0.018626020986367096,
+   "partition_fraction": 0.6947191282337856
+  },
+  {
+   "ood": "svhn",
+   "score": "trace_raw",
+   "label": "tr(J) raw",
+   "fixed_values": [
+    0.17694126075599265,
+    0.39877496926859257,
+    0.43528282498463433
+   ],
+   "fixed_mean": 0.3369996850030732,
+   "fixed_std": 0.1398114096259302,
+   "fixed_range": 0.2583415642286417,
+   "redrawn_values": [
+    0.17694126075599265,
+    0.3268039681929933,
+    0.46933148048555623
+   ],
+   "redrawn_mean": 0.32435890314484733,
+   "redrawn_std": 0.14621044390088167,
+   "redrawn_range": 0.2923902197295636,
+   "ratio_redrawn_fixed": 1.0457690419692662,
+   "partition_var": 0.0018302636441032208,
+   "partition_fraction": 0.0856163801134715
+  },
+  {
+   "ood": "svhn",
+   "score": "raw_sum",
+   "label": "raw sum",
+   "fixed_values": [
+    0.20012783497234174,
+    0.4131636754763368,
+    0.45271854256299937
+   ],
+   "fixed_mean": 0.35533668433722604,
+   "fixed_std": 0.13586201481076077,
+   "fixed_range": 0.2525907075906576,
+   "redrawn_values": [
+    0.20012783497234174,
+    0.34572170789797174,
+    0.47305288491087893
+   ],
+   "redrawn_mean": 0.3396341425937308,
+   "redrawn_std": 0.136564323889837,
+   "redrawn_range": 0.27292504993853717,
+   "ratio_redrawn_fixed": 1.0051692820841385,
+   "partition_var": 0.0001913274910489253,
+   "partition_fraction": 0.010258948711722459
+  },
+  {
+   "ood": "svhn",
+   "score": "zsum",
+   "label": "z-sum raw",
+   "fixed_values": [
+    0.6052752381684081,
+    0.6476332897971727,
+    0.6271832744314689
+   ],
+   "fixed_mean": 0.6266972674656832,
+   "fixed_std": 0.021183207654280455,
+   "fixed_range": 0.042358051628764604,
+   "redrawn_values": [
+    0.6052752381684081,
+    0.5885205439459127,
+    0.6127288491087892
+   ],
+   "redrawn_mean": 0.60217487707437,
+   "redrawn_std": 0.012398374445862148,
+   "redrawn_range": 0.02420830516287653,
+   "ratio_redrawn_fixed": 0.5852925887433685,
+   "partition_var": 0.0,
+   "partition_fraction": 0.0
+  },
+  {
+   "ood": "svhn",
+   "score": "zsum_kappa",
+   "label": "z-sum kappa",
+   "fixed_values": [
+    0.875726528887523,
+    0.6759821911493546,
+    0.6371060387215735
+   ],
+   "fixed_mean": 0.7296049195861505,
+   "fixed_std": 0.12802922453687776,
+   "fixed_range": 0.23862049016594955,
+   "redrawn_values": [
+    0.875726528887523,
+    0.7432019360786724,
+    0.5403478795328825
+   ],
+   "redrawn_mean": 0.7197587814996926,
+   "redrawn_std": 0.1689138707542876,
+   "redrawn_range": 0.33537864935464046,
+   "ratio_redrawn_fixed": 1.319338388288319,
+   "partition_var": 0.012140413397681914,
+   "partition_fraction": 0.42550321616228376
+  },
+  {
+   "ood": "svhn",
+   "score": "ratio_T",
+   "label": "T",
+   "fixed_values": [
+    0.7927406807006762,
+    0.7604240780577751,
+    0.7086904271665643
+   ],
+   "fixed_mean": 0.7539517286416718,
+   "fixed_std": 0.042397284818844486,
+   "fixed_range": 0.08405025353411189,
+   "redrawn_values": [
+    0.7927406807006762,
+    0.7314189535955747,
+    0.5963633681622619
+   ],
+   "redrawn_mean": 0.7068410008195043,
+   "redrawn_std": 0.10046924425887543,
+   "redrawn_range": 0.19637731253841428,
+   "ratio_redrawn_fixed": 2.369709397386209,
+   "partition_var": 0.008296539281939354,
+   "partition_fraction": 0.8219221849444528
+  },
+  {
+   "ood": "svhn",
+   "score": "ratio_T_kde",
+   "label": "T+KDE",
+   "fixed_values": [
+    0.7341863706207745,
+    0.6608641671788569,
+    0.6134857559926244
+   ],
+   "fixed_mean": 0.669512097930752,
+   "fixed_std": 0.060813235587497544,
+   "fixed_range": 0.12070061462815007,
+   "redrawn_values": [
+    0.7341863706207745,
+    0.6724861324523663,
+    0.4787873617086662
+   ],
+   "redrawn_mean": 0.6284866215939356,
+   "redrawn_std": 0.13326339015332628,
+   "redrawn_range": 0.2553990089121083,
+   "ratio_redrawn_fixed": 2.191355037532711,
+   "partition_var": 0.014060881532537182,
+   "partition_fraction": 0.7917550363072565
+  },
+  {
+   "ood": "svhn",
+   "score": "energy",
+   "label": "Energy",
+   "fixed_values": [
+    0.9214529271665641,
+    0.9236785456361402,
+    0.868227393208359
+   ],
+   "fixed_mean": 0.9044529553370211,
+   "fixed_std": 0.03139198716306757,
+   "fixed_range": 0.0554511524277812,
+   "redrawn_values": [
+    0.9214529271665641,
+    0.9195184042716656,
+    0.9453434273202213
+   ],
+   "redrawn_mean": 0.9287715862528171,
+   "redrawn_std": 0.014384193824479734,
+   "redrawn_range": 0.025825023048555606,
+   "ratio_redrawn_fixed": 0.4582122740354146,
+   "partition_var": 0.0,
+   "partition_fraction": 0.0
+  },
+  {
+   "ood": "svhn",
+   "score": "msp",
+   "label": "-MSP",
+   "fixed_values": [
+    0.9189060156730179,
+    0.9279800898893669,
+    0.8917313614013522
+   ],
+   "fixed_mean": 0.9128724889879122,
+   "fixed_std": 0.018862533298694573,
+   "fixed_range": 0.03624872848801464,
+   "redrawn_values": [
+    0.9189060156730179,
+    0.9109939267055931,
+    0.9316186155500921
+   ],
+   "redrawn_mean": 0.9205061859762343,
+   "redrawn_std": 0.010405039943823954,
+   "redrawn_range": 0.020624688844498973,
+   "ratio_redrawn_fixed": 0.5516247356098272,
+   "partition_var": 0.0,
+   "partition_fraction": 0.0
+  },
+  {
+   "ood": "cifar100",
+   "score": "sm_norm",
+   "label": "norm(s)",
+   "fixed_values": [
+    0.70059533,
+    0.7282789199999999,
+    0.68558745
+   ],
+   "fixed_mean": 0.7048205666666666,
+   "fixed_std": 0.021657097482285854,
+   "fixed_range": 0.042691469999999954,
+   "redrawn_values": [
+    0.70059533,
+    0.67965804,
+    0.65837846
+   ],
+   "redrawn_mean": 0.6795439433333333,
+   "redrawn_std": 0.021108666269715682,
+   "redrawn_range": 0.04221686999999996,
+   "ratio_redrawn_fixed": 0.9746766059940047,
+   "partition_var": 0.0,
+   "partition_fraction": 0.0
+  },
+  {
+   "ood": "cifar100",
+   "score": "trace_raw",
+   "label": "tr(J) raw",
+   "fixed_values": [
+    0.28527508,
+    0.2728898,
+    0.31046781
+   ],
+   "fixed_mean": 0.28954423,
+   "fixed_std": 0.01914930651960796,
+   "fixed_range": 0.037578009999999995,
+   "redrawn_values": [
+    0.28527508,
+    0.31061046999999997,
+    0.30471742
+   ],
+   "redrawn_mean": 0.30020099,
+   "redrawn_std": 0.013257793993410049,
+   "redrawn_range": 0.025335389999999958,
+   "ratio_redrawn_fixed": 0.6923380739576502,
+   "partition_var": 0.0,
+   "partition_fraction": 0.0
+  },
+  {
+   "ood": "cifar100",
+   "score": "raw_sum",
+   "label": "raw sum",
+   "fixed_values": [
+    0.31012006000000003,
+    0.29107732,
+    0.33352198
+   ],
+   "fixed_mean": 0.31157312,
+   "fixed_std": 0.021259605550235414,
+   "fixed_range": 0.04244466000000002,
+   "redrawn_values": [
+    0.31012006000000003,
+    0.33004018,
+    0.3181923
+   ],
+   "redrawn_mean": 0.3194508466666667,
+   "redrawn_std": 0.010019518450890405,
+   "redrawn_range": 0.019920119999999986,
+   "ratio_redrawn_fixed": 0.4712937136681473,
+   "partition_var": 0.0,
+   "partition_fraction": 0.0
+  },
+  {
+   "ood": "cifar100",
+   "score": "zsum",
+   "label": "z-sum raw",
+   "fixed_values": [
+    0.46258595999999996,
+    0.46666828,
+    0.4690284
+   ],
+   "fixed_mean": 0.4660942133333333,
+   "fixed_std": 0.003259359245577801,
+   "fixed_range": 0.006442440000000049,
+   "redrawn_values": [
+    0.46258595999999996,
+    0.46181946,
+    0.4638055
+   ],
+   "redrawn_mean": 0.46273697333333336,
+   "redrawn_std": 0.0010015949732967442,
+   "redrawn_range": 0.0019860399999999667,
+   "ratio_redrawn_fixed": 0.30729812144999896,
+   "partition_var": 0.0,
+   "partition_fraction": 0.0
+  },
+  {
+   "ood": "cifar100",
+   "score": "zsum_kappa",
+   "label": "z-sum kappa",
+   "fixed_values": [
+    0.74322144,
+    0.76157692,
+    0.71744342
+   ],
+   "fixed_mean": 0.74074726,
+   "fixed_std": 0.02217053518900251,
+   "fixed_range": 0.04413349999999994,
+   "redrawn_values": [
+    0.74322144,
+    0.7167755999999998,
+    0.7068702400000001
+   ],
+   "redrawn_mean": 0.7222890933333334,
+   "redrawn_std": 0.018792322685408872,
+   "redrawn_range": 0.03635119999999992,
+   "ratio_redrawn_fixed": 0.8476260282038943,
+   "partition_var": 0.0,
+   "partition_fraction": 0.0
+  },
+  {
+   "ood": "cifar100",
+   "score": "ratio_T",
+   "label": "T",
+   "fixed_values": [
+    0.6049385599999999,
+    0.62006654,
+    0.60592998
+   ],
+   "fixed_mean": 0.6103116933333333,
+   "fixed_std": 0.008462476205091184,
+   "fixed_range": 0.015127980000000152,
+   "redrawn_values": [
+    0.6049385599999999,
+    0.58676704,
+    0.5529109799999999
+   ],
+   "redrawn_mean": 0.5815388599999999,
+   "redrawn_std": 0.026404879657904133,
+   "redrawn_range": 0.05202757999999996,
+   "ratio_redrawn_fixed": 3.120230889632335,
+   "partition_var": 0.000625604166226665,
+   "partition_fraction": 0.8972867346469041
+  },
+  {
+   "ood": "cifar100",
+   "score": "ratio_T_kde",
+   "label": "T+KDE",
+   "fixed_values": [
+    0.52772336,
+    0.53121988,
+    0.5237535799999999
+   ],
+   "fixed_mean": 0.5275656066666666,
+   "fixed_std": 0.003735649007620158,
+   "fixed_range": 0.007466300000000037,
+   "redrawn_values": [
+    0.52772336,
+    0.5329679,
+    0.50765044
+   ],
+   "redrawn_mean": 0.5227805666666666,
+   "redrawn_std": 0.013362890767529799,
+   "redrawn_range": 0.025317460000000014,
+   "ratio_redrawn_fixed": 3.577126957128875,
+   "partition_var": 0.00016461177615679967,
+   "partition_fraction": 0.9218495844311578
+  },
+  {
+   "ood": "cifar100",
+   "score": "energy",
+   "label": "Energy",
+   "fixed_values": [
+    0.822835,
+    0.8320145999999999,
+    0.8175063599999999
+   ],
+   "fixed_mean": 0.8241186533333332,
+   "fixed_std": 0.007338806536796952,
+   "fixed_range": 0.014508240000000061,
+   "redrawn_values": [
+    0.822835,
+    0.8191461200000001,
+    0.83885504
+   ],
+   "redrawn_mean": 0.8269453866666666,
+   "redrawn_std": 0.010477682988320112,
+   "redrawn_range": 0.019708919999999908,
+   "ratio_redrawn_fixed": 1.4277093878663727,
+   "partition_var": 5.5923759419198994e-05,
+   "partition_fraction": 0.5094081043802059
+  },
+  {
+   "ood": "cifar100",
+   "score": "msp",
+   "label": "-MSP",
+   "fixed_values": [
+    0.82151692,
+    0.8201358000000001,
+    0.81637487
+   ],
+   "fixed_mean": 0.8193425300000001,
+   "fixed_std": 0.0026612266946466822,
+   "fixed_range": 0.005142050000000009,
+   "redrawn_values": [
+    0.82151692,
+    0.8150280900000001,
+    0.82776226
+   ],
+   "redrawn_mean": 0.8214357566666667,
+   "redrawn_std": 0.006367472969101051,
+   "redrawn_range": 0.012734169999999878,
+   "ratio_redrawn_fixed": 2.3926834124690863,
+   "partition_var": 3.346258449193245e-05,
+   "partition_fraction": 0.8253254945265517
+  }
+ ],
+ "decision": {
+  "max_std_all_fixed": 0.1398114096259302,
+  "max_std_all_redrawn": 0.1689138707542876,
+  "max_std_key_fixed": 0.12802922453687776,
+  "max_std_key_redrawn": 0.1689138707542876,
+  "max_std_all_fixed_where": "trace_raw/svhn",
+  "max_std_all_redrawn_where": "zsum_kappa/svhn"
+ }
+}

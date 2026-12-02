@@ -1,0 +1,9 @@
+# Direct dependencies. Versions verified in the reported environment:
+#   Python 3.11.15, PyTorch 2.8.0+cu128, CUDA 12.8, one RTX 5090 D (32 GB)
+torch>=2.0
+torchvision>=0.15
+numpy
+scipy
+matplotlib
+pandas
+python-docx>=1.0

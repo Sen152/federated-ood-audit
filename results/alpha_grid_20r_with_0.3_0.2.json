@@ -1,0 +1,92 @@
+{
+ "experiment": "alpha_grid_20r_with_0.3_0.2",
+ "meta": {
+  "created": "2026-11-27 13:24:26",
+  "note": "20r paper-recipe Fourier+SAG alpha grid, seed 0; alpha=0.3/0.2 newly run, the rest from the earlier alpha sweep",
+  "config": {
+   "local_epochs": 5,
+   "learning_rate": 0.1,
+   "momentum": 0.9,
+   "weight_decay": 0.0005,
+   "lambda1": 0.05,
+   "lambda2": 0.5,
+   "communication_rounds": 20,
+   "seed": 0,
+   "num_client": 10
+  }
+ },
+ "results": {
+  "5.0": {
+   "alpha": 5.0,
+   "clean_test_acc_imagenet": 0.8641,
+   "clean_test_acc_cifar_norm": 0.8594,
+   "clean_test_acc_no_norm": 0.4073,
+   "clean_train_5k_imagenet": 0.9018,
+   "training_avg_client_acc_trainmode": 0.8203090267369593,
+   "runtime_minutes": 113.85,
+   "start": "2026-11-26 11:42:56",
+   "end": "2026-11-26 13:36:47",
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_5.0alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 13:36:47"
+  },
+  "1.0": {
+   "alpha": 1.0,
+   "clean_test_acc_imagenet": 0.8582,
+   "clean_test_acc_cifar_norm": 0.8537,
+   "clean_test_acc_no_norm": 0.3314,
+   "clean_train_5k_imagenet": 0.8962,
+   "training_avg_client_acc_trainmode": 0.8434540720728408,
+   "runtime_minutes": 111.7,
+   "start": "2026-11-26 13:37:49",
+   "end": "2026-11-26 15:29:31",
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_1.0alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 15:29:32"
+  },
+  "0.5": {
+   "alpha": 0.5,
+   "clean_test_acc_imagenet": 0.8464,
+   "clean_test_acc_cifar_norm": 0.8416,
+   "clean_test_acc_no_norm": 0.3776,
+   "clean_train_5k_imagenet": 0.8808,
+   "training_avg_client_acc_trainmode": 0.8487959916883854,
+   "runtime_minutes": 110.92,
+   "start": "2026-11-26 13:37:53",
+   "end": "2026-11-26 15:28:48",
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 15:28:48"
+  },
+  "0.1": {
+   "alpha": 0.1,
+   "clean_test_acc_imagenet": 0.3844,
+   "clean_test_acc_cifar_norm": 0.3749,
+   "clean_test_acc_no_norm": 0.1075,
+   "clean_train_5k_imagenet": 0.3936,
+   "training_avg_client_acc_trainmode": 0.8802442592047167,
+   "runtime_minutes": 114.23,
+   "start": "2026-11-26 11:43:02",
+   "end": "2026-11-26 13:37:16",
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.1alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 13:37:16"
+  },
+  "0.3": {
+   "alpha": 0.3,
+   "clean_test_acc_imagenet": 0.8217,
+   "clean_test_acc_cifar_norm": 0.8185,
+   "clean_train_5k_imagenet": 0.8482,
+   "training_avg_client_acc_trainmode": 0.876646193283121,
+   "runtime_minutes": 112.43,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.3alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-27 13:21:42"
+  },
+  "0.2": {
+   "alpha": 0.2,
+   "clean_test_acc_imagenet": 0.7104,
+   "clean_test_acc_cifar_norm": 0.7063,
+   "clean_train_5k_imagenet": 0.741,
+   "training_avg_client_acc_trainmode": 0.8883847471828282,
+   "runtime_minutes": 112.62,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.2alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-27 13:21:54"
+  }
+ }
+}

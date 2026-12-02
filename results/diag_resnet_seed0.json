@@ -1,0 +1,18 @@
+{
+ "experiment": "diag_A_nosag_clean_acc",
+ "meta": {
+  "created": "2026-11-28 20:31:08",
+  "command": "diag_acc.py --ckpt C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_resnet\\model_20.pt --out results\\diag_resnet_seed0.json --device cuda --batch 256 --train-limit 5000",
+  "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_resnet\\model_20.pt",
+  "ckpt_mtime": "2026-11-28 20:30:25",
+  "device": "cuda",
+  "preprocessing_primary": "ImageNet mean/std (training-consistent, same as E1_100r)",
+  "n_test": 10000,
+  "n_train_subset": 5000
+ },
+ "clean_test_acc_imagenet": 0.778,
+ "clean_test_acc_cifar_norm": 0.7758,
+ "clean_test_acc_no_norm": 0.3395,
+ "clean_train_subset_acc_imagenet": 0.8536,
+ "minutes": 0.059
+}

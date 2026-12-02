@@ -1,0 +1,80 @@
+{
+ "experiment": "alpha_sweep_paper_recipe",
+ "meta": {
+  "created": "2026-11-26 15:30:22",
+  "note": "20-round, 1-seed alpha sweep with the paper's local recipe: 5 local epochs, SGD lr=0.1, momentum=0.9, weight_decay=5e-4, 10 clients, Fourier + SAG (lambda1=0.05, lambda2=0.5). This is not the full 100-round/3-seed paper recipe.",
+  "config": {
+   "id_dataset": "cifar10_fourier_aug",
+   "num_client": 10,
+   "communication_rounds": 20,
+   "local_epochs": 5,
+   "batch_size": 128,
+   "learning_rate": 0.1,
+   "momentum": 0.9,
+   "weight_decay": 0.0005,
+   "lambda1": 0.05,
+   "lambda2": 0.5,
+   "seed": 0,
+   "backbone": "wideresnet"
+  },
+  "paper_vs_ours": {
+   "paper": "5 local epochs, lr=0.1, momentum=0.9, wd=5e-4, 100 rounds, 3 seeds, alpha=0.1/0.5/5.0",
+   "ours": "same local optimizer recipe, but 20 rounds, 1 seed (0), alpha=0.1/0.5/1.0/5.0"
+  },
+  "patch": "ODGClient backbone optimizer only: momentum=0.9, weight_decay=self.weight_decay; score-model optimizer unchanged; odd-batch guard remains. Backup client_foogd.py.bak_before_paper_recipe."
+ },
+ "results": {
+  "5.0": {
+   "alpha": 5.0,
+   "clean_test_acc_imagenet": 0.8641,
+   "clean_test_acc_cifar_norm": 0.8594,
+   "clean_test_acc_no_norm": 0.4073,
+   "clean_train_5k_imagenet": 0.9018,
+   "training_avg_client_acc_trainmode": 0.8203090267369593,
+   "runtime_minutes": 113.85,
+   "start": "2026-11-26 11:42:56",
+   "end": "2026-11-26 13:36:47",
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_5.0alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 13:36:47"
+  },
+  "1.0": {
+   "alpha": 1.0,
+   "clean_test_acc_imagenet": 0.8582,
+   "clean_test_acc_cifar_norm": 0.8537,
+   "clean_test_acc_no_norm": 0.3314,
+   "clean_train_5k_imagenet": 0.8962,
+   "training_avg_client_acc_trainmode": 0.8434540720728408,
+   "runtime_minutes": 111.7,
+   "start": "2026-11-26 13:37:49",
+   "end": "2026-11-26 15:29:31",
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_1.0alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 15:29:32"
+  },
+  "0.5": {
+   "alpha": 0.5,
+   "clean_test_acc_imagenet": 0.8464,
+   "clean_test_acc_cifar_norm": 0.8416,
+   "clean_test_acc_no_norm": 0.3776,
+   "clean_train_5k_imagenet": 0.8808,
+   "training_avg_client_acc_trainmode": 0.8487959916883854,
+   "runtime_minutes": 110.92,
+   "start": "2026-11-26 13:37:53",
+   "end": "2026-11-26 15:28:48",
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 15:28:48"
+  },
+  "0.1": {
+   "alpha": 0.1,
+   "clean_test_acc_imagenet": 0.3844,
+   "clean_test_acc_cifar_norm": 0.3749,
+   "clean_test_acc_no_norm": 0.1075,
+   "clean_train_5k_imagenet": 0.3936,
+   "training_avg_client_acc_trainmode": 0.8802442592047167,
+   "runtime_minutes": 114.23,
+   "start": "2026-11-26 11:43:02",
+   "end": "2026-11-26 13:37:16",
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.1alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "ckpt_mtime": "2026-11-26 13:37:16"
+  }
+ }
+}

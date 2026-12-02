@@ -1,0 +1,96 @@
+{
+ "experiment": "E4_alpha",
+ "meta": {
+  "created": "2026-11-26 08:44:24",
+  "updated": "2026-11-26 08:44:24",
+  "command": "eval_fisher.py e4 --ckpt 0.1=C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.1alpha_10clients\\FOOGD_wideresnet\\model_100.pt --ckpt 0.3=C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.3alpha_10clients\\FOOGD_wideresnet\\model_20.pt --ckpt 0.5=C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_20.pt --ckpt 1.0=C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_1.0alpha_10clients\\FOOGD_wideresnet\\model_20.pt --out results\\E4_alpha.json --probe 32 --seed 0",
+  "scan_root": "C:/tmp/FOOGD-main\\src\\results",
+  "round": 20,
+  "probe": 32,
+  "seed": 0,
+  "status": "complete",
+  "note": "alpha=0.1 uses model_100 from the 100-round run; alpha=0.3/0.5/1.0 use their 20-round model_20.pt. The alpha trend is therefore confounded with training length unless a 20-round alpha=0.1 reference is added."
+ },
+ "found_checkpoints": {
+  "0.1": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.1alpha_10clients\\FOOGD_wideresnet\\model_100.pt",
+  "0.3": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.3alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+  "0.5": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+  "1": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_1.0alpha_10clients\\FOOGD_wideresnet\\model_20.pt"
+ },
+ "missing_alphas": [],
+ "monotonicity": {
+  "criterion": "|Delta_g(alpha)| nondecreasing as alpha decreases, i.e. sorted alpha desc",
+  "alphas_desc": [
+   1.0,
+   0.5,
+   0.3,
+   0.1
+  ],
+  "abs_delta_desc": [
+   396.66129019770625,
+   361.90904698679446,
+   386.36540011286735,
+   336.85547122583387
+  ],
+  "monotone": false,
+  "spearman_alpha_vs_abs_delta": {
+   "rho": 0.7999999999999999,
+   "p": 0.2000000000000001
+  }
+ },
+ "results": {
+  "0.1": {
+   "alpha": 0.1,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.1alpha_10clients\\FOOGD_wideresnet\\model_100.pt",
+   "round": 100,
+   "id_acc": 0.2567000091075897,
+   "delta_g_mean": -336.85547122583387,
+   "delta_g_se": 0.663539112413328,
+   "abs_delta_g": 336.85547122583387,
+   "sq_mean": 10.3745733710289,
+   "kappa_mean": 347.2300445968628,
+   "T_median": 0.027210667055532912,
+   "n_id": 10000
+  },
+  "0.3": {
+   "alpha": 0.3,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.3alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "round": 20,
+   "id_acc": 0.27630001306533813,
+   "delta_g_mean": -386.36540011286735,
+   "delta_g_se": 1.3027383123381602,
+   "abs_delta_g": 386.36540011286735,
+   "sq_mean": 12.14199884800911,
+   "kappa_mean": 398.50739896087646,
+   "T_median": 0.027888838963845364,
+   "n_id": 10000
+  },
+  "0.5": {
+   "alpha": 0.5,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_0.5alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "round": 20,
+   "id_acc": 0.2563000023365021,
+   "delta_g_mean": -361.90904698679446,
+   "delta_g_se": 1.271937953256951,
+   "abs_delta_g": 361.90904698679446,
+   "sq_mean": 10.82345154531002,
+   "kappa_mean": 372.7324985321045,
+   "T_median": 0.026668226789290712,
+   "n_id": 10000
+  },
+  "1": {
+   "alpha": 1.0,
+   "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_fourier_aug_1.0alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+   "round": 20,
+   "id_acc": 0.25130000710487366,
+   "delta_g_mean": -396.66129019770625,
+   "delta_g_se": 1.5775373676789772,
+   "abs_delta_g": 396.66129019770625,
+   "sq_mean": 11.69361741642952,
+   "kappa_mean": 408.35490761413575,
+   "T_median": 0.025574008835072545,
+   "n_id": 10000
+  }
+ },
+ "minutes": 0.12
+}

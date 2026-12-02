@@ -1,0 +1,37 @@
+{
+ "experiment": "E4_alpha",
+ "meta": {
+  "created": "2026-11-25 21:45:39",
+  "updated": "2026-11-25 21:45:39",
+  "command": "eval_fisher.py e4 --out results\\E4_alpha.json --probe 32 --seed 0",
+  "scan_root": "C:/tmp/FOOGD-main\\src\\results",
+  "round": 20,
+  "probe": 32,
+  "seed": 0,
+  "status": "partial",
+  "note": "20-round alpha runs 0.3/0.5/1.0 were still training at the time of this run; rerun this subcommand when model_20.pt appears in their FOOGD_wideresnet folders."
+ },
+ "found_checkpoints": {
+  "0.1": "C:/tmp/FOOGD-main\\src\\results\\cifar10_fourier_aug_0.1alpha_10clients\\FOOGD_wideresnet_20r_seed0_backup\\model_20.pt"
+ },
+ "missing_alphas": [
+  0.3,
+  0.5,
+  1.0
+ ],
+ "results": {
+  "0.1": {
+   "alpha": 0.1,
+   "ckpt": "C:/tmp/FOOGD-main\\src\\results\\cifar10_fourier_aug_0.1alpha_10clients\\FOOGD_wideresnet_20r_seed0_backup\\model_20.pt",
+   "id_acc": 0.2304999977350235,
+   "delta_g_mean": -345.399318672061,
+   "delta_g_se": 1.1708324232925795,
+   "abs_delta_g": 345.399318672061,
+   "sq_mean": 10.42561608440876,
+   "kappa_mean": 355.8249347564697,
+   "T_median": 0.02773839000632279,
+   "n_id": 10000
+  }
+ },
+ "minutes": 0.06
+}

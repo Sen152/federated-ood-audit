@@ -1,0 +1,6 @@
+{
+ "ckpt": "C:\\tmp\\FOOGD-main\\src\\results\\cifar10_0.1alpha_10clients\\FOOGD_wideresnet\\model_20.pt",
+ "eval_mode": 0.1897,
+ "bn_batch_stats": 0.2519,
+ "bn_recalibrated_on_5k_clean_train": 0.2509
+}
