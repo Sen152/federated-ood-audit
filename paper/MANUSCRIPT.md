@@ -34,6 +34,11 @@ Federated learning (FL) papers on out-of-distribution (OOD) detection routinely 
 
 **Use of generative AI.** During the preparation of this work, the author used OpenCode with the DeepSeek V4.1 Flash model to assist with code implementation, experiment scripting, statistical computation, and language editing. The author reviewed and verified all reported numbers against the stored result artefacts, and takes full responsibility for the content of the publication.
 
+**Supplementary material.** Two electronic supplementary files accompany the paper.
+
+- **Online Resource 1** (`ESM_1.pdf`). Full per-seed tables: AUROC and FPR95 for every score, OOD set and heterogeneity level; three-seed σ with χ² intervals; minimum detectable differences and the seeds needed for a 0.02 AUROC difference; realised client-partition statistics for α ∈ {5.0, 1.0, 0.5, 0.3, 0.2, 0.1}; training-budget trajectories; and the ResNet-18 secondary statistics. 21 tables.
+- **Online Resource 2** (`ESM_2.zip`). The data files behind those tables, with checksums and the generator script that rebuilds them.
+
 # 1. Introduction
 
 Federated learning (FL) papers on out-of-distribution (OOD) detection usually close with a comparison table in which a proposed detector beats three or four baselines by one to a few AUROC points. Each cell of that table is normally produced by a single training run. We audited ten FL-OOD and open-set papers published between 2023 and 2026: three attach a run-level dispersion to an AUROC or AUC, one of them with a statistic the paper never defines; six present their main comparison table as single numbers; none states why its number of runs is adequate for the gap it claims. The gaps those tables advertise, measured against the strongest baseline in the same table, range from 1.4 to 5.0 AUROC points, with a median of 3.4. A reader of such a table therefore cannot tell whether a three-point gap is a property of the detector or a property of the run.
@@ -56,7 +61,7 @@ The paper makes five contributions.
 
 **C5. A reporting audit and a priced protocol.** The current literature cannot expose this variance: 3/10 audited papers report a run-level ± for AUROC or AUC, 6/10 main tables are single-number, and 0/10 justify their run count. The protocol we propose has a measurable price: detecting a 0.02 AUROC difference needs 397–1120 seeds for far-OOD geometry at α = 0.5, but 9 seeds for Energy.
 
-**What we do not claim.** (i) We do not claim to discover seed sensitivity of OOD evaluation; that is Szyc et al. (2023) in the centralised setting. (ii) We do not claim that federated training makes OOD detection worse; we claim that its measurement is not reproducible at practical seed counts on far-OOD. (iii) We do not claim a global result: near-OOD CIFAR-100 is reproducible, and every claim is conditional on its cell of the map. (iv) We do not claim a fix; post-hoc normalisation gives a partial, shrinkage-sensitive reduction for class-conditional Mahalanobis only. (v) We do not claim causality from representation similarity to AUROC; the pair-level correlation we observe is descriptive, with ten pairs from five shared models. (vi) We do not claim that representation drift is OOD-localised: the WideResNet pattern (CKA 0.889 identification vs. 0.636 OOD) does not appear on ResNet-18 (0.784 vs. 0.798). (vii) We do not claim that detection is "decided where the models disagree"; that sentence followed from the WideResNet CKA gap and is withdrawn after the ResNet-18 check. We report the withdrawal rather than let a reviewer find it.
+**What we do not claim.** (i) We do not claim to discover seed sensitivity of OOD evaluation; that is Szyc et al. [1] in the centralised setting. (ii) We do not claim that federated training makes OOD detection worse; we claim that its measurement is not reproducible at practical seed counts on far-OOD. (iii) We do not claim a global result: near-OOD CIFAR-100 is reproducible, and every claim is conditional on its cell of the map. (iv) We do not claim a fix; post-hoc normalisation gives a partial, shrinkage-sensitive reduction for class-conditional Mahalanobis only. (v) We do not claim causality from representation similarity to AUROC; the pair-level correlation we observe is descriptive, with ten pairs from five shared models. (vi) We do not claim that representation drift is OOD-localised: the WideResNet pattern (CKA 0.889 identification vs. 0.636 OOD) does not appear on ResNet-18 (0.784 vs. 0.798). (vii) We do not claim that detection is "decided where the models disagree"; that sentence followed from the WideResNet CKA gap and is withdrawn after the ResNet-18 check. We report the withdrawal rather than let a reviewer find it.
 
 Section 2 reviews federated OOD methods and prior evidence on evaluation variance; Section 3 fixes the data, models, scores, seed protocol and statistics. Section 4 reports the audit, the map, the partition result and the representation analysis; Section 5 draws out how to read a federated OOD table, Section 6 states the threats, and Section 7 concludes.
 
@@ -64,37 +69,37 @@ Section 2 reviews federated OOD methods and prior evidence on evaluation varianc
 
 ## 2.1 Federated OOD and open-set detection
 
-FOSTER (FedOoD) turns client heterogeneity into synthetic external-class outliers and advertises gains of 2.49, 2.88 and 1.42 AUROC points, with no run count and no dispersion in its main table (Yu et al., 2023). FOOGD trains a feature-space denoising score model alongside the classifier and detects OOD inputs by the norm of the score; it is the base of our pipeline (Liao et al., 2024). It reports three repetitions with "different random seeds" and an undefined ± that appears only in an appendix duplicate. The official code separates `--seed` from `--dataset_seed` (default 21), so a repetition that changes only the training seed does not redraw the partition. FedSDWC advertises +3.04 and +8.11 "performance" points without naming the metric or reporting a ± (Huang et al., 2026). FOCoOp evaluates the MCM score in federated prompt learning, averages three seeds, and reports no dispersion (Liao et al., 2025).
+FOSTER (FedOoD) turns client heterogeneity into synthetic external-class outliers and advertises gains of 2.49, 2.88 and 1.42 AUROC points, with no run count and no dispersion in its main table [2]. FOOGD trains a feature-space denoising score model alongside the classifier and detects OOD inputs by the norm of the score; it is the base of our pipeline [3]. It reports three repetitions with "different random seeds" and an undefined ± that appears only in an appendix duplicate. The official code separates `--seed` from `--dataset_seed` (default 21), so a repetition that changes only the training seed does not redraw the partition. FedSDWC advertises +3.04 and +8.11 "performance" points without naming the metric or reporting a ± [4]. FOCoOp evaluates the MCM score in federated prompt learning, averages three seeds, and reports no dispersion [5].
 
-Three papers share this culture. DIsoN detects OOD in decentralised medical imaging with three seeds and reports mean ± standard deviation, with AUROC standard deviations of 0.4–6.5 points (Wagner et al., 2025). FedOpenMatch addresses open-set semi-supervised FL with three seeds, reports mean ± standard error, and measures open-set accuracy, not AUROC (Liu et al., 2026). FedPD++ reports an open-set AUC with an unidentified ± unit and states no seed count (Yang et al., 2026). BTFL reports its ± over five IND/EXD test sets rather than seeds (Zhou and Liu, 2025). In our library, FedCIGAR reports ten trials and AUC standard deviations of 0.12–4.56 points but studies graph-level anomaly detection (Zhao et al., 2026); Gains evaluates open-set adaptation with accuracy only (Zhong et al., 2025); and FedDeconfounding's ±4.6 refers to client models, not seeds (Qi et al., 2025).
+Three papers share this culture. DIsoN detects OOD in decentralised medical imaging with three seeds and reports mean ± standard deviation, with AUROC standard deviations of 0.4–6.5 points [6]. FedOpenMatch addresses open-set semi-supervised FL with three seeds, reports mean ± standard error, and measures open-set accuracy, not AUROC [7]. FedPD++ reports an open-set AUC with an unidentified ± unit and states no seed count [8]. BTFL reports its ± over five IND/EXD test sets rather than seeds [9]. In our library, FedCIGAR reports ten trials and AUC standard deviations of 0.12–4.56 points but studies graph-level anomaly detection [10]; Gains evaluates open-set adaptation with accuracy only [11]; and FedDeconfounding's ±4.6 refers to client models, not seeds [12].
 
 These papers are our object of study, not competitors: each proposes a detector and evaluates it once per cell.
 
 ## 2.2 Reproducibility of OOD evaluation
 
-That OOD metrics are seed-sensitive is established, in the centralised setting, by Szyc et al. (2023). They train CIFAR-10 ResNets with ten seeds on a fixed split and report closed-set accuracy of 92.73 ± 0.27 but KNN AUROC (Sun et al., 2022) of 76.84 ± 14.89 with a 50.02-point range on CIFAR-10 versus SVHN; rankings move too. Their recommendation — multiple runs and confidence intervals — is the starting point of this paper, and their seed-only feature-space spread (14.89) is the same order as our three-partition feature-norm spread (16.4), one reason we do not attribute our magnitude to federation alone.
+That OOD metrics are seed-sensitive is established, in the centralised setting, by Szyc et al. [1]. They train CIFAR-10 ResNets with ten seeds on a fixed split and report closed-set accuracy of 92.73 ± 0.27 but KNN AUROC [13] of 76.84 ± 14.89 with a 50.02-point range on CIFAR-10 versus SVHN; rankings move too. Their recommendation — multiple runs and confidence intervals — is the starting point of this paper, and their seed-only feature-space spread (14.89) is the same order as our three-partition feature-norm spread (16.4), one reason we do not attribute our magnitude to federation alone.
 
-The phenomenon is not specific to OOD detection. Reimers and Gurevych (2017) show that reporting score distributions changes sequence-tagging rankings; Melis et al. (2018) find that tuning and evaluation choices, rather than architecture, account for most reported language-modelling gains; Lucic et al. (2018) find most GAN variants statistically indistinguishable; Henderson et al. (2018) show deep-RL results moving across seeds; Bouthillier et al. (2021) show that data sampling, initialisation and hyperparameters each contribute variance; and Picard (2021) scans up to $10^4$ seeds on CIFAR-10 and finds outliers easy to draw.
+The phenomenon is not specific to OOD detection. Reimers and Gurevych [14] show that reporting score distributions changes sequence-tagging rankings; Melis et al. [15] find that tuning and evaluation choices, rather than architecture, account for most reported language-modelling gains; Lucic et al. [16] find most GAN variants statistically indistinguishable; Henderson et al. [17] show deep-RL results moving across seeds; Bouthillier et al. [18] show that data sampling, initialisation and hyperparameters each contribute variance; and Picard [19] scans up to $10^4$ seeds on CIFAR-10 and finds outliers easy to draw.
 
-Knopov and Shvai (2026) supply the statistical machinery: a two-level seed-by-item variance model for AUROC, TOST equivalence tests and a closed-form run-count formula, showing that two or three runs cannot certify equivalence and that a 0.01 AUROC difference at 80% power needs about twelve runs even under exact equality. We apply their formula per cell.
+Knopov and Shvai [20] supply the statistical machinery: a two-level seed-by-item variance model for AUROC, TOST equivalence tests and a closed-form run-count formula, showing that two or three runs cannot certify equivalence and that a 0.01 AUROC difference at 80% power needs about twelve runs even under exact equality. We apply their formula per cell.
 
-Generalised OOD detection now has a standard taxonomy and survey (Yang et al., 2024), and two benchmarks set convention. OpenOOD standardised the codebase (Yang et al., 2022), and OpenOOD v1.5 runs three independent training runs and reports mean ± standard deviation; on CIFAR-10/100 with ResNet-18 the reported AUROC standard deviations are typically 0.03–0.41 on the benchmark's reported scale, while ImageNet-1K remains single-run (Zhang et al., 2024). It is sufficient for logit scores, not for federated partitions, feature-norm or curvature scores, or the small-α regime.
+Generalised OOD detection now has a standard taxonomy and survey [21], and two benchmarks set convention. OpenOOD standardised the codebase [22], and OpenOOD v1.5 runs three independent training runs and reports mean ± standard deviation; on CIFAR-10/100 with ResNet-18 the reported AUROC standard deviations are typically 0.03–0.41 on the benchmark's reported scale, while ImageNet-1K remains single-run [23]. It is sufficient for logit scores, not for federated partitions, feature-norm or curvature scores, or the small-α regime.
 
-Three strands matter for interpretation. Kirchheim et al. (2021) show that open-set simulation protocols average over at most five random ID/OOD splits; the randomness there is in the split, not the training seed. Claros Olivares and Brockmeier (2026) rank confidence scores with Friedman and Conover tests and tie detector families to representation geometry, the closest prior to our representation account, but not a variance study. Klamt et al. (2026) report that a rank-1 configuration selected on one seed regressed by 0.161 AUROC under multi-seed validation in a biochemical task; it is close to our 0.164 by coincidence, in another domain, and we use it only as an external magnitude check.
+Three strands matter for interpretation. Kirchheim et al. [24] show that open-set simulation protocols average over at most five random ID/OOD splits; the randomness there is in the split, not the training seed. Claros Olivares and Brockmeier [25] rank confidence scores with Friedman and Conover tests and tie detector families to representation geometry, the closest prior to our representation account, but not a variance study. Klamt et al. [26] report that a rank-1 configuration selected on one seed regressed by 0.161 AUROC under multi-seed validation in a biochemical task; it is close to our 0.164 by coincidence, in another domain, and we use it only as an external magnitude check.
 
 ## 2.3 Heterogeneity and evaluation practice in federated learning
 
-Federated averaging (McMahan et al., 2017) is the reference aggregation rule here, and FedProx (Li et al., 2020) the standard heterogeneity-aware variant; neither changes the evaluation unit. The Dirichlet partition below follows the protocol of Hsu et al. (2019).
+Federated averaging [27] is the reference aggregation rule here, and FedProx [28] the standard heterogeneity-aware variant; neither changes the evaluation unit. The Dirichlet partition below follows the protocol of Hsu et al. [29].
 
 Dirichlet sampling is the default way to simulate label skew: client $k$ receives $p_k \sim \mathrm{Dir}(\alpha \mathbf{1})$ over the ten CIFAR-10 classes, and α is reported as if it described the difficulty of the partition, which it does not. We measure it instead (Section 3.1, Table 1): α alone hides both the level of heterogeneity and the size of the step between neighbouring values.
 
-Partition-level variance has been argued for accuracy. Jimenez-Gutierrez et al. (2025) run five and ten distinct partitions for statistically valid comparisons, with accuracy rather than AUROC as the unit. In practice the field removes the draw rather than measuring it: FedDataset Simulation runs each configuration with three seeds on the same partitions (Siomos et al., 2026), and the Gaussian-head family uses fixed seeds and identical client splits (Turazza et al., 2026). Fixing the partition is a reasonable control, but the ± then contains only weight initialisation and data order.
+Partition-level variance has been argued for accuracy. Jimenez-Gutierrez et al. [30] run five and ten distinct partitions for statistically valid comparisons, with accuracy rather than AUROC as the unit. In practice the field removes the draw rather than measuring it: FedDataset Simulation runs each configuration with three seeds on the same partitions [31], and the Gaussian-head family uses fixed seeds and identical client splits [32]. Fixing the partition is a reasonable control, but the ± then contains only weight initialisation and data order.
 
-Evaluation frameworks do not reach this question. FedEval organises FL evaluation along accuracy, communication, time, privacy and robustness, with no OOD task and no variance decomposition (Chai et al., 2020); HtFLlib is a heterogeneous-FL library with no detection task (Zhang et al., 2025); and FedBrew, the closest reproducibility work, checks configuration, partition disjointness, aggregation rules and run records, but not statistical power or the unit of a reported ± (Dadras and Yurtsever, 2026).
+Evaluation frameworks do not reach this question. FedEval organises FL evaluation along accuracy, communication, time, privacy and robustness, with no OOD task and no variance decomposition [33]; HtFLlib is a heterogeneous-FL library with no detection task [34]; and FedBrew, the closest reproducibility work, checks configuration, partition disjointness, aggregation rules and run records, but not statistical power or the unit of a reported ± [35].
 
 ## 2.4 The gap
 
-Three statements summarise what is missing. First, no FL-OOD paper we located separates client-partition from training-seed variance; the closest found reports ±1 SD over thirty Dirichlet draws, but for heterogeneity statistics and IoT intrusion-detection scores rather than OOD AUROC (Pattnaik and Sidhi, 2026). Second, no FL-OOD paper reports AUROC variance over partitions; where a ± exists it is over runs with an unstated partition protocol, over test sets, or over clients. Third, no paper audits its own reporting practice or prices the number of runs its claim requires.
+Three statements summarise what is missing. First, no FL-OOD paper we located separates client-partition from training-seed variance; the closest found reports ±1 SD over thirty Dirichlet draws, but for heterogeneity statistics and IoT intrusion-detection scores rather than OOD AUROC [36]. Second, no FL-OOD paper reports AUROC variance over partitions; where a ± exists it is over runs with an unstated partition protocol, over test sets, or over clients. Third, no paper audits its own reporting practice or prices the number of runs its claim requires.
 
 This paper fills those holes for one dataset pair and two backbones: it separates the partition from the seed and finds the partition secondary, maps which far/near × geometry/logit cells are measurable at three seeds, locates the variance upstream of the detector in the feature representation while reporting that its identification/OOD split is architecture-dependent, and converts the measurement into a reporting protocol with an explicit seed price.
 
@@ -123,7 +128,7 @@ Clean accuracy on WideResNet-40-2 with the reference partition and training seed
 
 ## 3.2 Models and optimisation
 
-The main backbone is WideResNet-40-2 (128-d penultimate layer); the generality check uses ResNet-18 (512-d). Training follows FOOGD: cross-entropy plus a feature-space denoising score model with $\lambda_1=0.05$ and $\lambda_2=0.5$. The score model is trained by denoising score matching (Song and Ermon, 2019), an instance of the score-matching objective introduced by Hyvärinen (2005). SGD uses learning rate 0.1, momentum 0.9 and weight decay $5\times10^{-4}$; 5 local epochs per round at batch size 128, for 20 communication rounds, with the same recipe throughout. Two longer schedules serve only the budget check: WideResNet seeds 3/4 at 60 rounds (partitions 24/25) and seed 0 at 100 rounds (partition 21); they are not part of the three-seed estimate (Section 4.5).
+The main backbone is WideResNet-40-2 (128-d penultimate layer); the generality check uses ResNet-18 (512-d). Training follows FOOGD: cross-entropy plus a feature-space denoising score model with $\lambda_1=0.05$ and $\lambda_2=0.5$. The score model is trained by denoising score matching [37], an instance of the score-matching objective introduced by Hyvärinen [38]. SGD uses learning rate 0.1, momentum 0.9 and weight decay $5\times10^{-4}$; 5 local epochs per round at batch size 128, for 20 communication rounds, with the same recipe throughout. Two longer schedules serve only the budget check: WideResNet seeds 3/4 at 60 rounds (partitions 24/25) and seed 0 at 100 rounds (partition 21); they are not part of the three-seed estimate (Section 4.5).
 
 ## 3.3 OOD sets and the nine scores
 
@@ -131,7 +136,7 @@ SVHN is far-OOD (26,032 test images) and CIFAR-100 near-OOD (10,000). AUROC and 
 
 Table 2 defines the nine scores: seven from the score field $s(z)$ and its Jacobian $J=\partial s/\partial z$ at the penultimate feature, two from logits $f(x)$. Since $s(z)\approx\nabla_z\log p(z)$, $\mathrm{tr}(J)<0$ on identification data and $\kappa=-\mathrm{tr}(J)$.
 
-The score definitions are standard. MSP is the negative maximum softmax probability of Hendrycks and Gimpel (2017); Energy is the free-energy score of Liu et al. (2020); the Mahalanobis probes of Section 4.7 follow Lee et al. (2018); and ReAct-style clipping (Sun et al., 2021) is the rectified variant we do not adopt. The norm, trace and ratio scores in Table 2 are FOOGD's (Liao et al., 2024).
+The score definitions are standard. MSP is the negative maximum softmax probability of Hendrycks and Gimpel [39]; Energy is the free-energy score of Liu et al. [40]; the Mahalanobis probes of Section 4.7 follow Lee et al. [41]; and ReAct-style clipping [42] is the rectified variant we do not adopt. The norm, trace and ratio scores in Table 2 are FOOGD's [3].
 
 **Table 2. The nine OOD scores.**
 
@@ -170,9 +175,9 @@ Let $s$ be a score with larger values meaning more OOD, $D_{\mathrm{in}}$ the id
 
 - **AUROC:** $\Pr(s(x_{\mathrm{out}})>s(x_{\mathrm{in}}))+\tfrac12\Pr(s(x_{\mathrm{out}})=s(x_{\mathrm{in}}))$.
 - **FPR95:** with $q_{95}$ the 95th percentile of $s(D_{\mathrm{in}})$, $|D_{\mathrm{out}}|^{-1}\sum_{x\in D_{\mathrm{out}}}\mathbf{1}[s(x)\ge q_{95}]$.
-- **Sampling error:** standard deviation of AUROC over 500 bootstrap resamples of the pooled evaluation set (Efron and Tibshirani, 1993).
-- **ICC:** $\sigma^2_b/(\sigma^2_b+\sigma^2_w)$, with $\sigma^2_b$ the variance of the three α means and $\sigma^2_w$ the mean of the three within-α seed variances; descriptive, not a random-effects estimate (Shrout and Fleiss, 1979).
-- **MDD:** $(z_{0.975}+z_{0.8})\sigma\sqrt{2/n}=2.80\,\sigma\sqrt{2/n}$ for two-sided 0.05 and 80% power (Cohen, 1988); the seeds needed for a difference $\delta$ are $(2.80\,\sigma/\delta)^2$.
+- **Sampling error:** standard deviation of AUROC over 500 bootstrap resamples of the pooled evaluation set [43].
+- **ICC:** $\sigma^2_b/(\sigma^2_b+\sigma^2_w)$, with $\sigma^2_b$ the variance of the three α means and $\sigma^2_w$ the mean of the three within-α seed variances; descriptive, not a random-effects estimate [44].
+- **MDD:** $(z_{0.975}+z_{0.8})\sigma\sqrt{2/n}=2.80\,\sigma\sqrt{2/n}$ for two-sided 0.05 and 80% power [45]; the seeds needed for a difference $\delta$ are $(2.80\,\sigma/\delta)^2$.
 - **Sign-flip rate:** over the $\binom{9}{2}=36$ score pairs, the fraction for which $\mathrm{sign}(\mathrm{AUROC}_i-\mathrm{AUROC}_j)$ is not identical across the three seeds.
 - **Partition fraction:** $\max(0,\sigma^2_{\mathrm{redrawn}}-\sigma^2_{\mathrm{fixed}})/\sigma^2_{\mathrm{redrawn}}$, with negative differences clamped to zero.
 
@@ -190,7 +195,7 @@ The final layer was then set to `in_dim`, which a score field $\mathbb{R}^d\to\m
 
 Consequence: the head is 128-d on WideResNet and 512-d on ResNet, so the backbones are not byte-identical detector comparisons and σ compares variance structure, not heads. C4 is unaffected: the representation probes never touch the adapted head.
 
-All numbers come from stored per-run JSONs read by scripts. The release contains the per-seed JSONs, partition seeds, evaluation harness, run commands and the `in_dim` patch; CIFAR-10, CIFAR-100 and SVHN are public. The existing repository hosts the earlier FOOGD pipeline; the Paper 2 code and JSONs are prepared for release with the manuscript and are not claimed to be online yet.
+All numbers come from stored per-run JSONs read by scripts. The release at `https://github.com/Sen152/federated-ood-audit` contains the per-seed JSONs, the partition seeds, the evaluation harness, the run commands and the `in_dim` patch; CIFAR-10, CIFAR-100 and SVHN are public. The full per-seed tables — every score, OOD set and heterogeneity level — together with the complete FPR95 table, the client-partition statistics and the training-budget trajectories, are provided as **Online Resource 1**; the data files and the generator that rebuilds them are **Online Resource 2**.
 
 All training and inference ran on one NVIDIA RTX 5090 D (32 GB). A 20-round WideResNet-40-2 run takes 110.9–114.2 min under concurrent load, an upper bound; three ResNet-18 20-round runs in parallel take about 1 h 31 min, and two 60-round WideResNet runs about 5 h 33 min. Scoring a checkpoint on all nine scores takes a minute.
 
@@ -204,7 +209,7 @@ We audited ten federated OOD and open-set papers published between 2023 and 2026
 
 Three counts organise the table. Six of the ten state a run count, usually three, once ten trials; three attach a run-level dispersion whose statistic is a standard deviation or left undefined (FOOGD, FedCIGAR, DIsoN); six main comparison tables give a point estimate with no dispersion. None justifies its run count: no audited text contains a power, minimum-detectable-effect or equivalence argument, and none reports AUROC variance over client partitions. The 3/10 figure is generous, since FedCIGAR reports a graph-level anomaly-detection AUC rather than image OOD and FedOpenMatch a standard error rather than a standard deviation; strictly the count is one (DIsoN) plus FOOGD's undefined dispersion. The audit reads tables, not code, for nine of the ten papers.
 
-A ± in this literature is often not a rerun spread. Of the six papers that show a ± anywhere, three report a run-level standard deviation or an undefined run-level dispersion (FOOGD, FedCIGAR, DIsoN); one reports a standard error over runs with the partition unstated (FedOpenMatch); one ties it to five IND/EXD test sets rather than seeds (Zhou and Liu, 2025); and one uses a unit that is most plausibly clients (FedPD++). Only FedCIGAR and DIsoN label the statistic, so a reader who sees a ± cannot infer that a second run would reproduce the number.
+A ± in this literature is often not a rerun spread. Of the six papers that show a ± anywhere, three report a run-level standard deviation or an undefined run-level dispersion (FOOGD, FedCIGAR, DIsoN); one reports a standard error over runs with the partition unstated (FedOpenMatch); one ties it to five IND/EXD test sets rather than seeds [9]; and one uses a unit that is most plausibly clients (FedPD++). Only FedCIGAR and DIsoN label the statistic, so a reader who sees a ± cannot infer that a second run would reproduce the number.
 
 FOOGD deserves separate treatment because it is the base of our pipeline. It reports three repetitions with "different random seeds" and a mean with ± in appendix Tables 15 and 16; the ± is never defined, and the appendix captions are copies of the main-table captions. The partition is probably fixed: the code separates `--seed` from `--dataset_seed`, default 21, so a repetition that changes only `--seed` does not redraw the partition, although the paper never says whether `--dataset_seed` was varied. If fixed, the dispersion measures initialisation and data order, a different variance component from ours; if redrawn, the paper does not say so. In neither case can its ±0.18–0.78 be set against our 0.164 as if the two estimated the same quantity.
 
@@ -452,7 +457,7 @@ The partition term is real for some scores and absent for others. On SVHN, featu
 
 Near-OOD CIFAR-100 does not rescue the story. Absolute standard deviations there span 0.001–0.026 across both groups, at or below the 0.02 difference that motivates most detector comparisons. Ratios are larger ($T$ 3.12, $T$+KDE 3.58, MSP 2.39, with fractions 0.897, 0.922 and 0.825), but they are ratios of small numbers: $T$ moves from 0.0085 to 0.0264 and $T$+KDE from 0.0037 to 0.0134. Energy moves from 0.0073 to 0.0105 (ratio 1.43, fraction 0.509), the wrong direction for a partition effect and again consistent with noise.
 
-The FL explanation, in its strong form, is therefore wrong. Redrawing a Dirichlet partition is not the dominant random effect: training seed alone already produces about fourteen AUROC points of spread on far-OOD geometry, the same order as the centralised seed spread that Szyc et al. (2023) report (14.89). The federated factor is real but secondary, and score-specific: visible for feature norm and the ratio score, invisible for Energy and MSP, whose fixed-partition spread is already small enough that a partition term cannot be detected here.
+The FL explanation, in its strong form, is therefore wrong. Redrawing a Dirichlet partition is not the dominant random effect: training seed alone already produces about fourteen AUROC points of spread on far-OOD geometry, the same order as the centralised seed spread that Szyc et al. [1] report (14.89). The federated factor is real but secondary, and score-specific: visible for feature norm and the ratio score, invisible for Energy and MSP, whose fixed-partition spread is already small enough that a partition term cannot be detected here.
 
 Two limits bound the claim. The decomposition exists for WideResNet-40-2 only: the ResNet-18 group was run on three redrawn partitions, so the ResNet analogue of Table 9 has not been run and we do not claim the result is backbone-general; it also exists at one $\alpha$ (0.5), one budget and one pair of OOD sets. The decision the comparison was built to support is already settled by the fixed maximum of 0.1398.
 
@@ -460,7 +465,7 @@ Two limits bound the claim. The decomposition exists for WideResNet-40-2 only: t
 
 The partition is not the culprit, so the variance has to lie elsewhere in the pipeline. What remains is the backbone that produces the penultimate feature, the score field trained on it, and the classifier head. A detector built only from features bypasses the score field, so if it is already unstable the score head is not the origin.
 
-The classifiers agree with each other. Identification accuracy is 0.8443–0.8464 on WideResNet-40-2 and 0.7716–0.7780 on ResNet-18, and two runs assign the same top-1 label to 89.1% of the 10,000 test images on WideResNet (0.870–0.917) and 81.8% on ResNet (0.809–0.826). The representations agree less: linear CKA (Kornblith et al., 2019) on penultimate features, over a fixed probe of 1,000 identification and 1,000 SVHN images, averages 0.732 on WideResNet (ten pairs, 0.540–0.823) and 0.751 on ResNet (three pairs, 0.721–0.772). On WideResNet, pooled CKA spans 0.283 while top-1 agreement spans 0.047: the lowest-CKA pair sits at 0.540 yet still agrees on 87.0% of the test set.
+The classifiers agree with each other. Identification accuracy is 0.8443–0.8464 on WideResNet-40-2 and 0.7716–0.7780 on ResNet-18, and two runs assign the same top-1 label to 89.1% of the 10,000 test images on WideResNet (0.870–0.917) and 81.8% on ResNet (0.809–0.826). The representations agree less: linear CKA [46] on penultimate features, over a fixed probe of 1,000 identification and 1,000 SVHN images, averages 0.732 on WideResNet (ten pairs, 0.540–0.823) and 0.751 on ResNet (three pairs, 0.721–0.772). On WideResNet, pooled CKA spans 0.283 while top-1 agreement spans 0.047: the lowest-CKA pair sits at 0.540 yet still agrees on 87.0% of the test set.
 
 **Table 10. Prediction agreement and representation similarity, two backbones ($\alpha = 0.5$, 20 rounds).** CKA is linear CKA on penultimate features over 1,000 identification + 1,000 SVHN images; top-1 agreement is over the full 10,000-image CIFAR-10 test set. ResNet CKA is the mean of three pairs, WideResNet of ten.
 
@@ -512,7 +517,7 @@ We then asked whether the drift can be removed post hoc. We tested five normalis
 
 It is not a fix. It is shrinkage-sensitive: under a relative ridge of $10^{-3}\cdot\mathrm{tr}(\Sigma)/d$ rather than the absolute $10^{-3}$, class-min $\sigma$ becomes 0.057/0.032 instead of 0.028/0.031. It destroys the feature norm, which becomes constant and carries no information, and it does not touch the score-network scores. It changes the metric rather than removing the drift: the representation still differs between seeds, so a detector built on another functional of it would inherit that difference. Our recommendation is narrow: for a Mahalanobis-style post-hoc score, z-score each feature dimension on identification statistics, L2-normalise each sample, use a class-conditional distance, and report multi-seed intervals; do not apply the recipe to a norm-based score.
 
-A natural repair hypothesis is that the models are differently calibrated, and a per-run rescaling would align them. AUROC rules this out: it depends only on the ordering within a run, so any strictly increasing transform leaves it unchanged, and temperature scaling (Liang et al., 2018) is exactly such a monotone transform. A run whose mean feature norm is 8.48 instead of 7.94 can differ in scale without differing in AUROC. The ordering itself changes (Table 13). Mahalanobis is affine-invariant and per-dimension z-scoring moves its AUROC by only 0.002–0.085 (mean 0.035), a residual of the fixed ridge, yet its $\sigma$ is 0.103–0.147: the two feature spaces are not related by an affine map. The direct evidence is the cross-seed rank correlation: median pooled Spearman is 0.913 for Energy and 0.850 for MSP, with 5.9% and 8.1% of pairs flipping, against 0.558 (score norm), 0.554 ($T$) and 0.574 (z-sum $\kappa$) with 26.0%, 26.8% and 29.4% flipping. Score scale does not track instability: Energy means are $-5.30$ to $-5.60$ against 4.01–4.85 for the score norm and 0.057–0.070 for $T$.
+A natural repair hypothesis is that the models are differently calibrated, and a per-run rescaling would align them. AUROC rules this out: it depends only on the ordering within a run, so any strictly increasing transform leaves it unchanged, and temperature scaling [47] is exactly such a monotone transform. A run whose mean feature norm is 8.48 instead of 7.94 can differ in scale without differing in AUROC. The ordering itself changes (Table 13). Mahalanobis is affine-invariant and per-dimension z-scoring moves its AUROC by only 0.002–0.085 (mean 0.035), a residual of the fixed ridge, yet its $\sigma$ is 0.103–0.147: the two feature spaces are not related by an affine map. The direct evidence is the cross-seed rank correlation: median pooled Spearman is 0.913 for Energy and 0.850 for MSP, with 5.9% and 8.1% of pairs flipping, against 0.558 (score norm), 0.554 ($T$) and 0.574 (z-sum $\kappa$) with 26.0%, 26.8% and 29.4% flipping. Score scale does not track instability: Energy means are $-5.30$ to $-5.60$ against 4.01–4.85 for the score norm and 0.057–0.070 for $T$.
 
 **Table 13. Cross-seed score agreement on the same images (WRN-40-2, $\alpha = 0.5$, 20 rounds).** Spearman correlations are medians over seed pairs on 1,000 identification and 1,000 SVHN images. "ID–OOD flip" is the fraction of identification–OOD pairs whose order reverses between seeds. ID-only Spearman is invariant to any per-model monotone transform. The ResNet analogue is not available.
 
@@ -602,7 +607,7 @@ The fourteen objections below are ordered by how much they would change the pape
 
 **9. "The CKA–AUROC correlation is ten pairs from five shared models."** Agreed on both counts. It is descriptive, WideResNet-only and not in the contribution list: −0.818 to −0.830 for Mahalanobis ($p = 0.003$–$0.004$), −0.527 and −0.576 for Energy and MSP, 0.139 for feature norm. No claim depends on it.
 
-**10. "The mechanism section uses 1,000/1,000 images and a 64-probe trace estimator; the noise could be the variance you report."** Both are fixed across models, so the subsample shifts levels but not cross-seed contrasts. Representation sampling σ is 0.008–0.013 on the same probe, an order of magnitude below the seed spread. The per-sample standard error of the Hutchinson trace estimator (Hutchinson, 1990) is 1.371 (median 1.249) against an across-sample SD of 119.60, about 1.1%, and no κ was clamped. Probe noise correlated with the seed is not excluded.
+**10. "The mechanism section uses 1,000/1,000 images and a 64-probe trace estimator; the noise could be the variance you report."** Both are fixed across models, so the subsample shifts levels but not cross-seed contrasts. Representation sampling σ is 0.008–0.013 on the same probe, an order of magnitude below the seed spread. The per-sample standard error of the Hutchinson trace estimator [48] is 1.371 (median 1.249) against an across-sample SD of 119.60, about 1.1%, and no κ was clamped. Probe noise correlated with the seed is not excluded.
 
 **11. "Energy is stable only because AUROC 0.929 is near the ceiling."** A real confound in degree, bounded in direction: ResNet Energy is 0.830 ± 0.003, ten points lower and still stable, and at α = 0.1 Energy is 0.668 ± 0.324, the least stable score in the table. Stability is therefore not monotone in level. Part of the 11.7× ratio could still be compression; the ResNet result answers the direction, not the magnitude.
 
@@ -622,98 +627,51 @@ The next steps are the ones this design leaves open. A multi-dataset check would
 
 # References
 
-Bouthillier, X., Delaunay, P., Bronzi, M., Trofimov, A., Nichyporuk, B., Szeto, J., Mohammadi Sepahvand, N., Raff, E., Madan, K., Voleti, V., Ebrahimi Kahou, S., Michalski, V., Arbel, T., Pal, C., Varoquaux, G., Vincent, P. (2021). Accounting for variance in machine learning benchmarks. Proceedings of Machine Learning and Systems 3 (MLSys 2021). arXiv:2103.03098.
-
-Chai, D., Wang, L., Yang, L., Zhang, J., Chen, K., Yang, Q. (2020). FedEval: a holistic evaluation framework for federated learning. arXiv:2011.09655.
-
-Claros Olivares, C.C., Brockmeier, A.J. (2026). A systematic analysis of out-of-distribution detection under representation and training paradigm shifts. arXiv:2511.11934.
-
-Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd ed.). Lawrence Erlbaum Associates. https://doi.org/10.4324/9780203771587
-
-Dadras, A., Yurtsever, A. (2026). Paper-faithful federated learning: scientific checks for practitioner and agent development (FedBrew). arXiv:2611.17129.
-
-Efron, B., Tibshirani, R.J. (1993). An introduction to the bootstrap. Chapman & Hall. https://doi.org/10.1201/9780429246593
-
-Henderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D., Meger, D. (2018). Deep reinforcement learning that matters. AAAI 2018, 32(1). https://doi.org/10.1609/aaai.v32i1.11694
-
-Hendrycks, D., Gimpel, K. (2017). A baseline for detecting misclassified and out-of-distribution examples in neural networks. ICLR 2017. arXiv:1610.02136.
-
-Hsu, T.-M.H., Qi, H., Brown, M. (2019). Measuring the effects of non-identical data distribution for federated visual classification. arXiv:1909.06335.
-
-Huang, Z., Zhang, H., Tang, W., Yang, H. (2026). FedSDWC: federated synergistic dual-representation weak causal learning for OOD. AAAI 2026, 40(26):22092–22100. https://doi.org/10.1609/aaai.v40i26.39364
-
-Hutchinson, M.F. (1990). A stochastic estimator of the trace of the influence matrix for Laplacian smoothing splines. Communications in Statistics — Simulation and Computation 19(2):433–450. https://doi.org/10.1080/03610919008812866
-
-Hyvärinen, A. (2005). Estimation of non-normalized statistical models by score matching. Journal of Machine Learning Research 6:695–709. https://www.jmlr.org/papers/v6/hyvarinen05a.html
-
-Jimenez-Gutierrez, D.M., Hassanzadeh, M., Anagnostopoulos, A., Chatzigiannakis, I., Vitaletti, A. (2025). A thorough assessment of the non-IID data impact in federated learning. Journal of Industrial Information Integration 50:101052. https://doi.org/10.1016/j.jii.2025.101052
-
-Kirchheim, K., Gonschorek, T., Ortmeier, F. (2021). Addressing randomness in evaluation protocols for out-of-distribution detection. IJCAI 2021 AI4AN Workshop. arXiv:2203.00382.
-
-Klamt, T., Nejdl, W., Tang, M. (2026). Decomposing the generalization gap in PROTAC activity prediction: variance attribution and the inter-laboratory ceiling. arXiv:2605.11764.
-
-Knopov, D., Shvai, N. (2026). Equivalence testing and run-count design for stochastic machine-learning experiments. arXiv:2610.23700.
-
-Kornblith, S., Norouzi, M., Lee, H., Hinton, G. (2019). Similarity of neural network representations revisited. ICML 2019, PMLR 97:3519–3529. arXiv:1905.00414.
-
-Lee, K., Lee, K., Lee, H., Shin, J. (2018). A simple unified framework for detecting out-of-distribution samples and adversarial attacks. NeurIPS 2018. arXiv:1807.03888.
-
-Li, T., Sahu, A.K., Zaheer, M., Sanjabi, M., Talwalkar, A., Smith, V. (2020). Federated optimization in heterogeneous networks. Proceedings of Machine Learning and Systems 2 (MLSys 2020). arXiv:1812.06127.
-
-Liang, S., Li, Y., Srikant, R. (2018). Enhancing the reliability of out-of-distribution image detection in neural networks. ICLR 2018. arXiv:1706.02690.
-
-Liao, X., Liu, W., Zhou, P., Yu, F., Xu, J., Wang, J., Wang, W., Chen, C., Zheng, X. (2024). FOOGD: federated collaboration for both out-of-distribution generalization and detection. NeurIPS 2024. arXiv:2410.11397.
-
-Liao, X., Liu, W., Qian, J., Zhou, P., Xu, J., Wang, W., Chen, C., Zheng, X., Chua, T.-S. (2025). FOCoOp: enhancing out-of-distribution robustness in federated prompt learning for vision-language models. ICML 2025, PMLR 267:37528–37554. arXiv:2506.16218.
-
-Liu, H., Guo, C., Ren, Y., Guan, J., Zhou, S. (2026). FedOpenMatch: towards semi-supervised federated learning in open-set environments. ICLR 2026. https://proceedings.iclr.cc/paper_files/paper/2026/file/7c10e259c7e56fa218ee03d9ae7d728e-Paper-Conference.pdf
-
-Liu, W., Wang, X., Owens, J.D., Li, Y. (2020). Energy-based out-of-distribution detection. NeurIPS 2020. arXiv:2010.03759.
-
-Lucic, M., Kurach, K., Michalski, M., Gelly, S., Bousquet, O. (2018). Are GANs created equal? A large-scale study. NeurIPS 2018. arXiv:1711.10337.
-
-McMahan, H.B., Moore, E., Ramage, D., Hampson, S., Agüera y Arcas, B. (2017). Communication-efficient learning of deep networks from decentralized data. AISTATS 2017, PMLR 54:1273–1282. arXiv:1602.05629.
-
-Melis, G., Dyer, C., Blunsom, P. (2018). On the state of the art of evaluation in neural language models. ICLR 2018. arXiv:1707.05589.
-
-Pattnaik, S., Sidhi, R. (2026). Modelling client heterogeneity for federated intrusion detection in IoT: a Dirichlet-based non-IID evaluation protocol. International Journal of Science, Engineering and Technology 14(4):1–6. https://doi.org/10.5281/zenodo.24219210
-
-Picard, D. (2021). torch.manual_seed(3407) is all you need: on the influence of random seeds in deep learning architectures for computer vision. arXiv:2109.08203.
-
-Qi, Z., Zhou, S., Meng, L., Hu, H., Yu, H., Meng, X. (2025). Federated deconfounding and debiasing learning for out-of-distribution generalization. IJCAI 2025, pp. 6084–6092. https://doi.org/10.24963/ijcai.2025/677
-
-Reimers, N., Gurevych, I. (2017). Reporting score distributions makes a difference: performance study of LSTM-networks for sequence tagging. EMNLP 2017, pp. 338–348. https://doi.org/10.18653/v1/D17-1035
-
-Shrout, P.E., Fleiss, J.L. (1979). Intraclass correlations: uses in assessing rater reliability. Psychological Bulletin 86(2):420–428. https://doi.org/10.1037/0033-2909.86.2.420
-
-Siomos, V., Ngo, L., Passerat-Palmbach, J., Tarroni, G. (2026). Federated dataset simulation: inducing label-free heterogeneity across tasks. NeurIPS 2026 Evaluations and Datasets Track. arXiv:2611.19975.
-
-Song, Y., Ermon, S. (2019). Generative modeling by estimating gradients of the data distribution. NeurIPS 2019. arXiv:1907.05600.
-
-Sun, Y., Guo, C., Li, Y. (2021). ReAct: out-of-distribution detection with rectified activations. NeurIPS 2021. arXiv:2111.12797.
-
-Sun, Y., Ming, Y., Zhu, X., Li, Y. (2022). Out-of-distribution detection with deep nearest neighbors. ICML 2022, PMLR 162:20827–20840. arXiv:2204.06507.
-
-Szyc, K., Walkowiak, T., Maciejewski, H. (2023). Why out-of-distribution detection experiments are not reliable — subtle experimental details muddle the OOD detector rankings. UAI 2023, PMLR 216:2078–2088. https://proceedings.mlr.press/v216/szyc23a.html
-
-Turazza, F., Picone, M., Mamei, M. (2026). The Gaussian-head OFL family: one-shot federated learning from client global statistics. ICLR 2026. arXiv:2602.01186.
-
-Wagner, F., Saha, P., Anthony, H., Noble, J.A., Kamnitsas, K. (2025). DIsoN: decentralized isolation networks for out-of-distribution detection in medical imaging. NeurIPS 2025, pp. 180623–180652. https://doi.org/10.52202/085713-5433
-
-Yang, C., Zhu, M., Liu, Y., Yuan, Y. (2026). FedPD++: enhanced federated open-set recognition with parameter disentanglement. International Journal of Computer Vision 134(6):265. https://doi.org/10.1007/s11263-026-02861-9
-
-Yang, J., Wang, P., Zou, D., Zhou, Z., Ding, K., Peng, W., Wang, H., Chen, G., Li, B., Sun, Y., Du, X., Zhou, K., Zhang, W., Hendrycks, D., Li, Y., Liu, Z. (2022). OpenOOD: benchmarking generalized out-of-distribution detection. NeurIPS 2022 Datasets and Benchmarks Track. arXiv:2210.07242.
-
-Yang, J., Zhou, K., Li, Y., Liu, Z. (2024). Generalized out-of-distribution detection: a survey. International Journal of Computer Vision 132(12):5635–5662. https://doi.org/10.1007/s11263-024-02117-4
-
-Yu, S., Hong, J., Wang, H., Wang, Z., Zhou, J. (2023). Turning the curse of heterogeneity in federated learning into a blessing for out-of-distribution detection (FOSTER/FedOoD). ICLR 2023. https://openreview.net/forum?id=mMNimwRb7Gr
-
-Zhang, J., Yang, J., Wang, P., Wang, H., Lin, Y., Zhang, H., Sun, Y., Du, X., Zhou, K., Zhang, W., Li, Y., Liu, Z., Chen, Y., Li, H. (2024). OpenOOD v1.5: enhanced benchmark for out-of-distribution detection. Data-centric Machine Learning Research (DMLR). arXiv:2306.09301.
-
-Zhang, J., Wu, X., Zhou, Y., Sun, X., Cai, Q., Liu, Y., Hua, Y., Zheng, Z., Cao, J., Yang, Q. (2025). HtFLlib: a comprehensive heterogeneous federated learning library and benchmark. KDD 2025, pp. 5900–5911. https://doi.org/10.1145/3711896.3737379
-
-Zhao, Y., Liu, Y., Chen, Q., Li, S., Tan, Y., Pan, S. (2026). FedCIGAR: a personalized reconstruction approach for federated graph-level anomaly detection. IJCAI 2026, pp. 3294–3302. https://doi.org/10.24963/ijcai.2026/366
-
-Zhong, Z., Jiang, W., Bao, W., Wang, J., Wang, Q., Wang, G., Deng, Y., Ren, J. (2025). Gains: fine-grained federated domain adaptation in open set. NeurIPS 2025, pp. 56047–56071. https://doi.org/10.52202/085713-1678
-
-Zhou, Y., Liu, B. (2025). BTFL: a Bayesian-based test-time generalization method for internal and external data distributions in federated learning. KDD 2025, pp. 2147–2158. https://doi.org/10.1145/3690624.3709309
+1. Szyc K, Walkowiak T, Maciejewski H (2023) Why out-of-distribution detection experiments are not reliable — subtle experimental details muddle the OOD detector rankings. In: Proceedings of the Conference on Uncertainty in Artificial Intelligence (UAI 2023), PMLR 216, pp 2078-2088. https://proceedings.mlr.press/v216/szyc23a.html
+2. Yu S, Hong J, Wang H et al (2023) Turning the curse of heterogeneity in federated learning into a blessing for out-of-distribution detection (FOSTER/FedOoD). In: Proceedings of the International Conference on Learning Representations (ICLR 2023). https://openreview.net/forum?id=mMNimwRb7Gr
+3. Liao X, Liu W, Zhou P et al (2024) FOOGD: federated collaboration for both out-of-distribution generalization and detection. In: Proceedings of the Conference on Neural Information Processing Systems (NeurIPS 2024). arXiv:2410.11397
+4. Huang Z, Zhang H, Tang W et al (2026) FedSDWC: federated synergistic dual-representation weak causal learning for OOD. In: Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2026) 40(26):22092-22100. https://doi.org/10.1609/aaai.v40i26.39364
+5. Liao X, Liu W, Qian J et al (2025) FOCoOp: enhancing out-of-distribution robustness in federated prompt learning for vision-language models. In: Proceedings of the International Conference on Machine Learning (ICML 2025), PMLR 267, pp 37528-37554. arXiv:2506.16218
+6. Wagner F, Saha P, Anthony H et al (2025) DIsoN: decentralized isolation networks for out-of-distribution detection in medical imaging. In: Proceedings of the Conference on Neural Information Processing Systems (NeurIPS 2025), pp 180623-180652. https://doi.org/10.52202/085713-5433
+7. Liu H, Guo C, Ren Y et al (2026) FedOpenMatch: towards semi-supervised federated learning in open-set environments. In: Proceedings of the International Conference on Learning Representations (ICLR 2026). https://proceedings.iclr.cc/paper_files/paper/2026/file/7c10e259c7e56fa218ee03d9ae7d728e-Paper-Conference.pdf
+8. Yang C, Zhu M, Liu Y et al (2026) FedPD++: enhanced federated open-set recognition with parameter disentanglement. Int J Comput Vis 134(6):265. https://doi.org/10.1007/s11263-026-02861-9
+9. Zhou Y, Liu B (2025) BTFL: a Bayesian-based test-time generalization method for internal and external data distributions in federated learning. In: Proceedings of the ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2025), pp 2147-2158. https://doi.org/10.1145/3690624.3709309
+10. Zhao Y, Liu Y, Chen Q et al (2026) FedCIGAR: a personalized reconstruction approach for federated graph-level anomaly detection. In: Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI 2026), pp 3294-3302. https://doi.org/10.24963/ijcai.2026/366
+11. Zhong Z, Jiang W, Bao W et al (2025) Gains: fine-grained federated domain adaptation in open set. In: Proceedings of the Conference on Neural Information Processing Systems (NeurIPS 2025), pp 56047-56071. https://doi.org/10.52202/085713-1678
+12. Qi Z, Zhou S, Meng L et al (2025) Federated deconfounding and debiasing learning for out-of-distribution generalization. In: Proceedings of the International Joint Conference on Artificial Intelligence (IJCAI 2025), pp 6084-6092. https://doi.org/10.24963/ijcai.2025/677
+13. Sun Y, Ming Y, Zhu X et al (2022) Out-of-distribution detection with deep nearest neighbors. In: Proceedings of the International Conference on Machine Learning (ICML 2022), PMLR 162, pp 20827-20840. arXiv:2204.06507
+14. Reimers N, Gurevych I (2017) Reporting score distributions makes a difference: performance study of LSTM-networks for sequence tagging. In: Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP 2017), pp 338-348. https://doi.org/10.18653/v1/D17-1035
+15. Melis G, Dyer C, Blunsom P (2018) On the state of the art of evaluation in neural language models. In: Proceedings of the International Conference on Learning Representations (ICLR 2018). arXiv:1707.05589
+16. Lucic M, Kurach K, Michalski M et al (2018) Are GANs created equal? A large-scale study. In: Proceedings of the Conference on Neural Information Processing Systems (NeurIPS 2018). arXiv:1711.10337
+17. Henderson P, Islam R, Bachman P et al (2018) Deep reinforcement learning that matters. In: Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2018) 32(1). https://doi.org/10.1609/aaai.v32i1.11694
+18. Bouthillier X, Delaunay P, Bronzi M et al (2021) Accounting for variance in machine learning benchmarks. In: Proceedings of Machine Learning and Systems (MLSys 2021) 3. arXiv:2103.03098
+19. Picard D (2021) torch.manual_seed(3407) is all you need: on the influence of random seeds in deep learning architectures for computer vision. arXiv:2109.08203
+20. Knopov D, Shvai N (2026) Equivalence testing and run-count design for stochastic machine-learning experiments. arXiv:2610.23700
+21. Yang J, Zhou K, Li Y et al (2024) Generalized out-of-distribution detection: a survey. Int J Comput Vis 132(12):5635-5662. https://doi.org/10.1007/s11263-024-02117-4
+22. Yang J, Wang P, Zou D et al (2022) OpenOOD: benchmarking generalized out-of-distribution detection. In: Proceedings of the NeurIPS 2022 Datasets and Benchmarks Track. arXiv:2210.07242
+23. Zhang J, Yang J, Wang P et al (2024) OpenOOD v1.5: enhanced benchmark for out-of-distribution detection. Data-Centric Mach Learn Res. arXiv:2306.09301
+24. Kirchheim K, Gonschorek T, Ortmeier F (2021) Addressing randomness in evaluation protocols for out-of-distribution detection. In: Proceedings of the IJCAI 2021 AI4AN Workshop. arXiv:2203.00382
+25. Claros Olivares CC, Brockmeier AJ (2026) A systematic analysis of out-of-distribution detection under representation and training paradigm shifts. arXiv:2511.11934
+26. Klamt T, Nejdl W, Tang M (2026) Decomposing the generalization gap in PROTAC activity prediction: variance attribution and the inter-laboratory ceiling. arXiv:2605.11764
+27. McMahan HB, Moore E, Ramage D et al (2017) Communication-efficient learning of deep networks from decentralized data. In: Proceedings of the International Conference on Artificial Intelligence and Statistics (AISTATS 2017), PMLR 54, pp 1273-1282. arXiv:1602.05629
+28. Li T, Sahu AK, Zaheer M et al (2020) Federated optimization in heterogeneous networks. In: Proceedings of Machine Learning and Systems (MLSys 2020) 2. arXiv:1812.06127
+29. Hsu T-MH, Qi H, Brown M (2019) Measuring the effects of non-identical data distribution for federated visual classification. arXiv:1909.06335
+30. Jimenez-Gutierrez DM, Hassanzadeh M, Anagnostopoulos A et al (2025) A thorough assessment of the non-IID data impact in federated learning. J Ind Inf Integr 50:101052. https://doi.org/10.1016/j.jii.2025.101052
+31. Siomos V, Ngo L, Passerat-Palmbach J et al (2026) Federated dataset simulation: inducing label-free heterogeneity across tasks. In: Proceedings of the NeurIPS 2026 Evaluations and Datasets Track. arXiv:2611.19975
+32. Turazza F, Picone M, Mamei M (2026) The Gaussian-head OFL family: one-shot federated learning from client global statistics. In: Proceedings of the International Conference on Learning Representations (ICLR 2026). arXiv:2602.01186
+33. Chai D, Wang L, Yang L et al (2020) FedEval: a holistic evaluation framework for federated learning. arXiv:2011.09655
+34. Zhang J, Wu X, Zhou Y et al (2025) HtFLlib: a comprehensive heterogeneous federated learning library and benchmark. In: Proceedings of the ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2025), pp 5900-5911. https://doi.org/10.1145/3711896.3737379
+35. Dadras A, Yurtsever A (2026) Paper-faithful federated learning: scientific checks for practitioner and agent development (FedBrew). arXiv:2611.17129
+36. Pattnaik S, Sidhi R (2026) Modelling client heterogeneity for federated intrusion detection in IoT: a Dirichlet-based non-IID evaluation protocol. Int J Sci Eng Technol 14(4):1-6. https://doi.org/10.5281/zenodo.24219210
+37. Song Y, Ermon S (2019) Generative modeling by estimating gradients of the data distribution. In: Proceedings of the Conference on Neural Information Processing Systems (NeurIPS 2019). arXiv:1907.05600
+38. Hyvärinen A (2005) Estimation of non-normalized statistical models by score matching. J Mach Learn Res 6:695-709. https://www.jmlr.org/papers/v6/hyvarinen05a.html
+39. Hendrycks D, Gimpel K (2017) A baseline for detecting misclassified and out-of-distribution examples in neural networks. In: Proceedings of the International Conference on Learning Representations (ICLR 2017). arXiv:1610.02136
+40. Liu W, Wang X, Owens JD et al (2020) Energy-based out-of-distribution detection. In: Proceedings of the Conference on Neural Information Processing Systems (NeurIPS 2020). arXiv:2010.03759
+41. Lee K, Lee K, Lee H et al (2018) A simple unified framework for detecting out-of-distribution samples and adversarial attacks. In: Proceedings of the Conference on Neural Information Processing Systems (NeurIPS 2018). arXiv:1807.03888
+42. Sun Y, Guo C, Li Y (2021) ReAct: out-of-distribution detection with rectified activations. In: Proceedings of the Conference on Neural Information Processing Systems (NeurIPS 2021). arXiv:2111.12797
+43. Efron B, Tibshirani RJ (1993) An introduction to the bootstrap. Chapman & Hall, New York. https://doi.org/10.1201/9780429246593
+44. Shrout PE, Fleiss JL (1979) Intraclass correlations: uses in assessing rater reliability. Psychol Bull 86(2):420-428. https://doi.org/10.1037/0033-2909.86.2.420
+45. Cohen J (1988) Statistical power analysis for the behavioral sciences, 2nd edn. Lawrence Erlbaum Associates, Hillsdale, NJ. https://doi.org/10.4324/9780203771587
+46. Kornblith S, Norouzi M, Lee H et al (2019) Similarity of neural network representations revisited. In: Proceedings of the International Conference on Machine Learning (ICML 2019), PMLR 97, pp 3519-3529. arXiv:1905.00414
+47. Liang S, Li Y, Srikant R (2018) Enhancing the reliability of out-of-distribution image detection in neural networks. In: Proceedings of the International Conference on Learning Representations (ICLR 2018). arXiv:1706.02690
+48. Hutchinson MF (1990) A stochastic estimator of the trace of the influence matrix for Laplacian smoothing splines. Commun Stat Simul Comput 19(2):433-450. https://doi.org/10.1080/03610919008812866
